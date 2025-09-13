@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>壓縮/解壓縮工具</title>
+</head>
+<body>
+  <h2>📦 壓縮 / 解壓縮工具（GitHub / Safari 可用）</h2>
+
+  <h3>壓縮檔案</h3>
+  <input type="file" id="filesToZip" multiple>
+  <button onclick="makeZip()">壓縮下載</button>
+
+  <h3>解壓縮 ZIP</h3>
+  <input type="file" id="zipFile" accept=".zip">
+  <button onclick="unzip()">解壓縮</button>
+  <div id="unzipped"></div>
+
+  <!-- 引用你自己的 JSZip 檔 -->
+  <script src="jszip.min.js"></script>
+  <script>
+    async function makeZip() {
+      const files = document.getElementById("filesToZip").files;
+      if (!files.length) {
+        alert("請選擇至少一個檔案！");
+        return;
+      }
+      const zip = new JSZip();
+      for (let file of files) {
+        const content = await file.arrayBuffer();
+        zip.file(file.name, content);
+      }
+      const blob = await zip.generateAsync({ type: "blob" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "compressed.zip";
+      link.click();
+    }
+
+    async function unzip() {
+      const file = document.getElementById("zipFile").files[0];
+      if (!file) {
+        alert("請選擇 ZIP 檔案！");
+        return;
+      }
+      const content = await file.arrayBuffer();
+      const zip = await JSZip.loadAsync(content);
+      const container = document.getElementById("unzipped");
+      container.innerHTML = "<h4>解壓縮結果：</h4>";
+      for (let filename in zip.files) {
+        const blob = await zip.files[filename].async("blob");
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.innerText = "下載 " + filename;
+        container.appendChild(link);
+        container.appendChild(document.createElement("br"));
+      }
+    }
+  </script>
+</body>
+</html>
